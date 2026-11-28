@@ -15,6 +15,8 @@ substitutions:
   local_manifest_url: "https://smarthomeshop.github.io/watermeterkit/watermeterkit-v3-manifest.json"
   cloud_manifest_url: "https://smarthomeshop.github.io/watermeterkit/watermeterkit-v3-cloud-manifest.json"
   default_network: "WiFi (local)"
+  # Vittil (https://vittil.io): the project key from Settings in the Vittil app, yours to set.
+  vittil_project_key: ecr_your_project_key
 
 packages:
   water_persistence: !include ../packages/water-persistence.yaml
@@ -36,6 +38,7 @@ esphome:
 
 esp32:
   board: esp32-c6-devkitc-1
+  partitions: partitions.csv
   framework:
     type: esp-idf
     # Flash size trims: improv BLE only needs legacy (4.2) advertising and a
@@ -62,6 +65,17 @@ globals:
     type: float
     restore_value: false
     initial_value: "0.0"
+
+# Vittil: crash reports from ESP32 devices in the field (https://vittil.io).
+# When the device crashes, the full coredump uploads on the next boot and is
+# decoded against this build's ELF: cause, backtrace with file and line, the
+# task, registers and the last log lines. One external component, one key.
+external_components:
+  - source: github://vittil-io/vittil
+    components: [vittil]
+
+vittil:
+  project_key: ${vittil_project_key}
 
 # === Core Components ===
 logger:
